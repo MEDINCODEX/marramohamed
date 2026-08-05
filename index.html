@@ -18,16 +18,19 @@
     <canvas id="pixel-engine"></canvas>
 
     <!-- Global Navigation -->
-    <nav class="global-nav">
+    <nav class="global-nav" aria-label="Primary navigation">
         <div class="nav-grid">
             <div class="nav-brand">MARRA MOHAMED</div>
-            <div class="nav-links">
-                <span class="nav-item" data-target="#about">00 / ABOUT</span>
-                <span class="nav-item" data-target="#expertise">01 / EXPERTISE</span>
-                <span class="nav-item" data-target="#cases">02 / CASES</span>
-                <span class="nav-item" data-target="#archive">03 / ARCHIVE</span>
-                <span class="nav-item" data-target="#contact">04 / CONTACT</span>
-
+            <button class="nav-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false">
+                <span class="nav-toggle-label">MENU</span>
+                <span class="nav-toggle-icon" aria-hidden="true"></span>
+            </button>
+            <div class="nav-links" id="primary-navigation">
+                <button class="nav-item" type="button" data-target="#about">00 / ABOUT</button>
+                <button class="nav-item" type="button" data-target="#expertise">01 / EXPERTISE</button>
+                <button class="nav-item" type="button" data-target="#cases">02 / CASES</button>
+                <button class="nav-item" type="button" data-target="#archive">03 / ARCHIVE</button>
+                <button class="nav-item" type="button" data-target="#contact">04 / CONTACT</button>
             </div>
             <div class="nav-status">DATA ANALYST & ENGINEER</div>
         </div>
@@ -170,7 +173,7 @@
             
             <div class="tech-logo"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="Python" title="Python"></div>
             <div class="tech-logo"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/microsoftsqlserver/microsoftsqlserver-original.svg" alt="SQL Server" title="SQL Server"></div>
-            <div class="tech-logo"><img src="https://cdn.simpleicons.org/powerbi/F2C811" alt="Power BI" title="Power BI"></div>
+            <div class="tech-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/New_Power_BI_Logo.svg" alt="Power BI" title="Power BI"></div>
             <div class="tech-logo"><img src="https://cdn.simpleicons.org/databricks/FF3621" alt="Databricks" title="Databricks"></div>
             <div class="tech-logo"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg" alt="Azure" title="Azure"></div>
             <div class="tech-logo"><img src="https://cdn.simpleicons.org/github/FFFFFF" alt="GitHub" title="GitHub"></div>
@@ -179,11 +182,11 @@
             <div class="tech-logo"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/apachespark/apachespark-original.svg" alt="PySpark" title="PySpark"></div>
             <div class="tech-logo"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="Docker" title="Docker"></div>
             <div class="tech-logo"><img src="https://cdn.simpleicons.org/apacheairflow/017CEE" alt="Airflow" title="Airflow"></div>
-            <div class="tech-logo"><img src="https://cdn.simpleicons.org/microsoftexcel/217346" alt="Power Query" title="Power Query"></div>
+            <div class="tech-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/7/73/Microsoft_Excel_2013-2019_logo.svg" alt="Power Query" title="Power Query"></div>
 
             <div class="tech-logo"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="Python" title="Python"></div>
             <div class="tech-logo"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/microsoftsqlserver/microsoftsqlserver-original.svg" alt="SQL Server" title="SQL Server"></div>
-            <div class="tech-logo"><img src="https://cdn.simpleicons.org/powerbi/F2C811" alt="Power BI" title="Power BI"></div>
+            <div class="tech-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/New_Power_BI_Logo.svg" alt="Power BI" title="Power BI"></div>
             <div class="tech-logo"><img src="https://cdn.simpleicons.org/databricks/FF3621" alt="Databricks" title="Databricks"></div>
             <div class="tech-logo"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azure/azure-original.svg" alt="Azure" title="Azure"></div>
             <div class="tech-logo"><img src="https://cdn.simpleicons.org/github/FFFFFF" alt="GitHub" title="GitHub"></div>
@@ -192,7 +195,7 @@
             <div class="tech-logo"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/apachespark/apachespark-original.svg" alt="PySpark" title="PySpark"></div>
             <div class="tech-logo"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="Docker" title="Docker"></div>
             <div class="tech-logo"><img src="https://cdn.simpleicons.org/apacheairflow/017CEE" alt="Airflow" title="Airflow"></div>
-            <div class="tech-logo"><img src="https://cdn.simpleicons.org/microsoftexcel/217346" alt="Power Query" title="Power Query"></div>
+            <div class="tech-logo"><img src="https://upload.wikimedia.org/wikipedia/commons/7/73/Microsoft_Excel_2013-2019_logo.svg" alt="Power Query" title="Power Query"></div>
 
         </div>
     </div>
@@ -333,9 +336,7 @@
                         </div>
                     </div>
                     <div class="case-visual">
-                        <div class="case-visual">
-                           <img src="images/pyspark-cluster.svg" alt="Bundesliga PySpark Distributed Architecture" class="showcase-img">
-                        </div>
+                       <img src="images/pyspark-cluster.svg" alt="Bundesliga PySpark Distributed Architecture" class="showcase-img">
                     </div>
                 </div>
             </section>
@@ -363,123 +364,123 @@
             <div class="col-year">DEPLOYED</div>
             <div class="col-project">Enterprise Cloud Architecture</div>
             <div class="col-stack">Azure / Databricks / Power BI</div>
-            <div class="col-link"><a href="https://github.com/MEDINCODEX/Data-Engineering-sur-Azure-avec-Databricks-et-Power-BI" target="_blank" class="source-link">VIEW_REPO ↗</a></div>
+            <div class="col-link"><a href="https://github.com/MEDINCODEX/Data-Engineering-sur-Azure-avec-Databricks-et-Power-BI" target="_blank" rel="noopener noreferrer" class="source-link">VIEW_REPO ↗</a></div>
         </div>
 
         <div class="archive-row border-bottom archive-item" data-category="engineering" data-image="dashboards/yaml&dag.png">
             <div class="col-year">DEPLOYED</div>
             <div class="col-project">ELT Pipeline Industrialization</div>
             <div class="col-stack">Python / Docker / Airflow</div>
-            <div class="col-link"><a href="https://github.com/MEDINCODEX/Data-Engineering-Industrialisation-du-Pipeline-ELT-avec-Docker-et-Airflow" target="_blank" class="source-link">VIEW_REPO ↗</a></div>
+            <div class="col-link"><a href="https://github.com/MEDINCODEX/Data-Engineering-Industrialisation-du-Pipeline-ELT-avec-Docker-et-Airflow" target="_blank" rel="noopener noreferrer" class="source-link">VIEW_REPO ↗</a></div>
         </div>
 
         <div class="archive-row border-bottom archive-item" data-category="engineering" data-image="dashboards/Bundsliga.png">
             <div class="col-year">RELEASED</div>
             <div class="col-project">Football Telemetry & KPIs</div>
             <div class="col-stack">PySpark / Distributed Compute</div>
-            <div class="col-link"><a href="https://github.com/MEDINCODEX/Football-Data-Engineering-avec-PySpark-Statistiques-KPIs-et-champions" target="_blank" class="source-link">VIEW_REPO ↗</a></div>
+            <div class="col-link"><a href="https://github.com/MEDINCODEX/Football-Data-Engineering-avec-PySpark-Statistiques-KPIs-et-champions" target="_blank" rel="noopener noreferrer" class="source-link">VIEW_REPO ↗</a></div>
         </div>
 
         <div class="archive-row border-bottom archive-item" data-category="engineering" data-image="dashboards/financeSQLdw.png">
             <div class="col-year">RELEASED</div>
             <div class="col-project">Financial Insights Data Warehouse</div>
             <div class="col-stack">T-SQL / Architecture</div>
-            <div class="col-link"><a href="https://github.com/MEDINCODEX/Data-Warehouse---Financial-Insights" target="_blank" class="source-link">VIEW_REPO ↗</a></div>
+            <div class="col-link"><a href="https://github.com/MEDINCODEX/Data-Warehouse---Financial-Insights" target="_blank" rel="noopener noreferrer" class="source-link">VIEW_REPO ↗</a></div>
         </div>
 
         <div class="archive-row border-bottom archive-item" data-category="engineering" data-image="dashboards/YoutubeDASH.png">
             <div class="col-year">RELEASED</div>
             <div class="col-project">YouTube Medallion Data Pipeline</div>
             <div class="col-stack">ETL / Jupyter</div>
-            <div class="col-link"><a href="https://github.com/MEDINCODEX/YouTube-Data-Pipeline-ETL-Data-Engineering-Project" target="_blank" class="source-link">VIEW_REPO ↗</a></div>
+            <div class="col-link"><a href="https://github.com/MEDINCODEX/YouTube-Data-Pipeline-ETL-Data-Engineering-Project" target="_blank" rel="noopener noreferrer" class="source-link">VIEW_REPO ↗</a></div>
         </div>
 
         <div class="archive-row border-bottom archive-item" data-category="analytics" data-image="dashboards/cummerce.gif">
             <div class="col-year">RELEASED</div>
             <div class="col-project">Waze User Churn Predictive Model</div>
             <div class="col-stack">Jupyter / Scikit-Learn</div>
-            <div class="col-link"><a href="https://github.com/MEDINCODEX/Waze-User-Churn-Prediction" target="_blank" class="source-link">VIEW_REPO ↗</a></div>
+            <div class="col-link"><a href="https://github.com/MEDINCODEX/Waze-User-Churn-Prediction" target="_blank" rel="noopener noreferrer" class="source-link">VIEW_REPO ↗</a></div>
         </div>
 
         <div class="archive-row border-bottom archive-item" data-category="analytics" data-image="dashboards/MLflight.png">
             <div class="col-year">RELEASED</div>
             <div class="col-project">Flight Price Prediction Engine</div>
             <div class="col-stack">XGBoost / Random Forest</div>
-            <div class="col-link"><a href="https://github.com/MEDINCODEX/flight-price-prediction" target="_blank" class="source-link">VIEW_REPO ↗</a></div>
+            <div class="col-link"><a href="https://github.com/MEDINCODEX/flight-price-prediction" target="_blank" rel="noopener noreferrer" class="source-link">VIEW_REPO ↗</a></div>
         </div>
 
         <div class="archive-row border-bottom archive-item" data-category="analytics" data-image="dashboards/bikelondon.png">
             <div class="col-year">RELEASED</div>
             <div class="col-project">London Bikes Statistical Analysis</div>
             <div class="col-stack">Python / SAS</div>
-            <div class="col-link"><a href="https://github.com/MEDINCODEX/Projet-Fin-SAS-Data-Analyst-London-Bikes-" target="_blank" class="source-link">VIEW_REPO ↗</a></div>
+            <div class="col-link"><a href="https://github.com/MEDINCODEX/Projet-Fin-SAS-Data-Analyst-London-Bikes-" target="_blank" rel="noopener noreferrer" class="source-link">VIEW_REPO ↗</a></div>
         </div>
 
         <div class="archive-row border-bottom archive-item" data-category="analytics" data-image="dashboards/dashboard campains .png">
             <div class="col-year">RELEASED</div>
             <div class="col-project">Marketing Campaign Optimization</div>
             <div class="col-stack">Python / Jupyter</div>
-            <div class="col-link"><a href="https://github.com/MEDINCODEX/Optimisation-et-analyse-des-performances-des-campagnes-marketing" target="_blank" class="source-link">VIEW_REPO ↗</a></div>
+            <div class="col-link"><a href="https://github.com/MEDINCODEX/Optimisation-et-analyse-des-performances-des-campagnes-marketing" target="_blank" rel="noopener noreferrer" class="source-link">VIEW_REPO ↗</a></div>
         </div>
 
         <div class="archive-row border-bottom archive-item" data-category="analytics" data-image="dashboards/markcamping.png">
             <div class="col-year">RELEASED</div>
             <div class="col-project">Health Expenditure & Life Expectancy</div>
             <div class="col-stack">Python / Statistical Modeling</div>
-            <div class="col-link"><a href="https://github.com/MEDINCODEX/Health-Expenditure-Life-Expectancy-Analysis" target="_blank" class="source-link">VIEW_REPO ↗</a></div>
+            <div class="col-link"><a href="https://github.com/MEDINCODEX/Health-Expenditure-Life-Expectancy-Analysis" target="_blank" rel="noopener noreferrer" class="source-link">VIEW_REPO ↗</a></div>
         </div>
         
         <div class="archive-row border-bottom archive-item" data-category="analytics" data-image="dashboards/tp-customers.png">
             <div class="col-year">RELEASED</div>
             <div class="col-project">Hospital Data Analysis</div>
             <div class="col-stack">Data Processing</div>
-            <div class="col-link"><a href="https://github.com/MEDINCODEX/Hospital-Data-Analysis" target="_blank" class="source-link">VIEW_REPO ↗</a></div>
+            <div class="col-link"><a href="https://github.com/MEDINCODEX/Hospital-Data-Analysis" target="_blank" rel="noopener noreferrer" class="source-link">VIEW_REPO ↗</a></div>
         </div>
 
         <div class="archive-row border-bottom archive-item" data-category="analytics" data-image="dashboards/NetflixDASH.png">
             <div class="col-year">RELEASED</div>
             <div class="col-project">Netflix Data Analysis Project</div>
             <div class="col-stack">Python / Jupyter</div>
-            <div class="col-link"><a href="https://github.com/MEDINCODEX/Netflix-Data-Analysis-Project" target="_blank" class="source-link">VIEW_REPO ↗</a></div>
+            <div class="col-link"><a href="https://github.com/MEDINCODEX/Netflix-Data-Analysis-Project" target="_blank" rel="noopener noreferrer" class="source-link">VIEW_REPO ↗</a></div>
         </div>
 
         <div class="archive-row border-bottom archive-item" data-category="bi" data-image="dashboards/AnalyseVentes.png">
             <div class="col-year">RELEASED</div>
             <div class="col-project">Advanced Sales & Customer Analytics</div>
             <div class="col-stack">Tableau / LOD Calculations</div>
-            <div class="col-link"><a href="https://github.com/MEDINCODEX/SALES-CUSTOMER-ANALYTICS" target="_blank" class="source-link">VIEW_REPO ↗</a></div>
+            <div class="col-link"><a href="https://github.com/MEDINCODEX/SALES-CUSTOMER-ANALYTICS" target="_blank" rel="noopener noreferrer" class="source-link">VIEW_REPO ↗</a></div>
         </div>
 
         <div class="archive-row border-bottom archive-item" data-category="bi" data-image="dashboards/HRdash.png">
             <div class="col-year">RELEASED</div>
             <div class="col-project">Enterprise HR Workforce Analytics</div>
             <div class="col-stack">Power BI / DAX</div>
-            <div class="col-link"><a href="https://github.com/MEDINCODEX/HR-Workforce-Analytics" target="_blank" class="source-link">VIEW_REPO ↗</a></div>
+            <div class="col-link"><a href="https://github.com/MEDINCODEX/HR-Workforce-Analytics" target="_blank" rel="noopener noreferrer" class="source-link">VIEW_REPO ↗</a></div>
         </div>
 
         <div class="archive-row border-bottom archive-item" data-category="bi" data-image="dashboards/tp-sales.png">
             <div class="col-year">RELEASED</div>
             <div class="col-project">Tableau AGADATA Sales Analysis</div>
             <div class="col-stack">Tableau / Parameters</div>
-            <div class="col-link"><a href="https://github.com/MEDINCODEX/tableau-AGADATA-sales-analysis" target="_blank" class="source-link">VIEW_REPO ↗</a></div>
+            <div class="col-link"><a href="https://github.com/MEDINCODEX/tableau-AGADATA-sales-analysis" target="_blank" rel="noopener noreferrer" class="source-link">VIEW_REPO ↗</a></div>
         </div>
 
         <div class="archive-row border-bottom archive-item" data-category="bi" data-image="dashboards/dataplantsDASH.png">
             <div class="col-year">RELEASED</div>
             <div class="col-project">Plants Data Analysis</div>
             <div class="col-stack">Power BI</div>
-            <div class="col-link"><a href="https://github.com/MEDINCODEX/Plants-data-analysis-PBI" target="_blank" class="source-link">VIEW_REPO ↗</a></div>
+            <div class="col-link"><a href="https://github.com/MEDINCODEX/Plants-data-analysis-PBI" target="_blank" rel="noopener noreferrer" class="source-link">VIEW_REPO ↗</a></div>
         </div>
 
         <div class="archive-row border-bottom archive-item" data-category="bi" data-image="dashboards/ProductExcel.png">
             <div class="col-year">RELEASED</div>
             <div class="col-project">Excel Analyst Toolkit</div>
             <div class="col-stack">Advanced Excel</div>
-            <div class="col-link"><a href="https://github.com/MEDINCODEX/excel-analyst-" target="_blank" class="source-link">VIEW_REPO ↗</a></div>
+            <div class="col-link"><a href="https://github.com/MEDINCODEX/excel-analyst-" target="_blank" rel="noopener noreferrer" class="source-link">VIEW_REPO ↗</a></div>
         </div>
 
     </div>
-</section">
+</section>
 
             <footer class="site-footer"  id="contact">
                 <div class="footer-grid">
@@ -490,7 +491,7 @@
                     <div class="footer-contact">
                         <ul class="contact-list">
                             <li>
-                                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=marramohamed7@gmail.com&su=Job Inquiry - Data Analytics" target="_blank" class="footer-link">
+                                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=marramohamed7@gmail.com&su=Job Inquiry - Data Analytics" target="_blank" rel="noopener noreferrer" class="footer-link">
     EMAIL ↗
 </a>
                             </li>
