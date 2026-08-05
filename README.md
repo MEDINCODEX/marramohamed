@@ -1,4 +1,4 @@
-# MEDINCODEX | DATA ENGINEER & ANALYST PORTFOLIO
+# /// MARRA MOHAMED | DATA ENGINEER & ANALYST PORTFOLIO
 
 > A high-performance, brutalist web portfolio showcasing scalable data architecture, automated workflows, and strategic business intelligence.
 
@@ -41,25 +41,24 @@ The portfolio prominently features a dynamic, reverse-scrolling marquee highligh
 - **Academic Foundations:** Ibn Zohr University, ESCAM, UM6P, Africa Business School
 
 ---
-## 📬 Let's Talk Data
-Ready to build robust pipelines or modernize your data ecosystem?
-
-Email: Send a direct inquiry via Gmail " (https://mail.google.com/mail/?view=cm&fs=1&to=marramohamed7@gmail.com&su=Job Inquiry - Data Analytics" target="_blank" class="footer-link) "
-
-
-LinkedIn: Connect with me"(https://www.linkedin.com/in/marra-mohamed/)" 
 
 ## 🚀 Running Locally
 
-Because this architecture is fully static and relies on native browser capabilities, 
-local setup requires zero configuration or package managers.
+Because this architecture is fully static and relies on native browser capabilities, local setup requires zero configuration or package managers.
 
 1. Clone the repository:
 ```bash
    git clone [(https://github.com/MEDINCODEX/marramohamed.git)][(https://github.com/MEDINCODEX/marramohamed.git)]
 Navigate into the directory:
 
-```Bash
-   cd marramohamed
-'''Open index.html in your preferred browser, or use a tool like VS Code Live Server for hot-reloading.
+Bash
+   cd your-repo-name
+Open index.html in your preferred browser, or use a tool like VS Code Live Server for hot-reloading.
 
+📬 Let's Talk Data
+Ready to build robust pipelines or modernize your data ecosystem?
+
+Email: Send a direct inquiry via Gmail " (https://mail.google.com/mail/?view=cm&fs=1&to=marramohamed7@gmail.com&su=Job Inquiry - Data Analytics" target="_blank" class="footer-link) "
+
+
+LinkedIn: Connect with me"(https://www.linkedin.com/in/marra-mohamed/)" 
