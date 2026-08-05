@@ -1,14 +1,17 @@
 // Register GSAP ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
 
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isCoarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+
 // --- 1. Momentum Scrolling (Lenis) Setup ---
 // We configure Lenis to feel heavy and fluid, matching the brutalist aesthetic.
 const lenis = new Lenis({
-    duration: 1.5, // Slightly longer duration for heavier momentum
+    duration: prefersReducedMotion ? 0 : 1.5, // Preserve motion unless the user requests reduction
     easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), 
     direction: 'vertical',
     gestureDirection: 'vertical',
-    smooth: true,
+    smooth: !prefersReducedMotion,
     smoothTouch: false, // Keep native scroll on mobile for better UX
     touchMultiplier: 2,
 });
@@ -75,15 +78,20 @@ const initThreeJS = () => {
     
     const shape = new THREE.Mesh(geometry, material);
 
+    const updateShapeLayout = () => {
+        shape.position.x = window.innerWidth > 768 ? 2.5 : 0;
+        shape.scale.setScalar(window.innerWidth <= 900 ? 0.72 : 1);
+    };
+
     // 🚀 السر هنا: إزاحة المضلع لليمين
     // إذا كانت الشاشة كبيرة (لابتوب) أزحه لليمين (2.5)، وإذا كانت جوال اتركه في المنتصف (0)
-    shape.position.x = window.innerWidth > 768 ? 2.5 : 0; 
+    updateShapeLayout();
     
     scene.add(shape);
 
     // 🚀 جزيئات البيانات (Particles) - التحديث الجديد للفخامة والوضوح
     const particlesGeometry = new THREE.BufferGeometry();
-    const particlesCount = 1500; // مضاعفة العدد ليملأ الفراغ بشكل ساحر
+    const particlesCount = prefersReducedMotion ? 250 : (window.innerWidth <= 768 ? 700 : 1500);
     const posArray = new Float32Array(particlesCount * 3);
 
     for(let i = 0; i < particlesCount * 3; i++) {
@@ -104,33 +112,83 @@ const initThreeJS = () => {
     const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
     scene.add(particlesMesh);
 
-    // التفاعل مع الماوس
-    let mouseX = 0;
-    let mouseY = 0;
-    const windowHalfX = window.innerWidth / 2;
-    const windowHalfY = window.innerHeight / 2;
+    // Unified pointer interaction: mouse on desktop, touch/pen drag on mobile.
+    let interactionX = 0;
+    let interactionY = 0;
+    let touchTargetRotationX = 0;
+    let touchTargetRotationY = 0;
+    let activePointerId = null;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
 
-    document.addEventListener('mousemove', (event) => {
-        mouseX = (event.clientX - windowHalfX);
-        mouseY = (event.clientY - windowHalfY);
-    });
+    renderer.domElement.dataset.touchRotationEnabled = String(!prefersReducedMotion && isCoarsePointer);
+    renderer.domElement.dataset.touchRotationX = '0';
+    renderer.domElement.dataset.touchRotationY = '0';
+
+    if (!prefersReducedMotion && !isCoarsePointer) {
+        document.addEventListener('mousemove', (event) => {
+            interactionX = event.clientX - (window.innerWidth / 2);
+            interactionY = event.clientY - (window.innerHeight / 2);
+        });
+    }
+
+    if (!prefersReducedMotion && isCoarsePointer) {
+        const updateTouchRotationState = () => {
+            renderer.domElement.dataset.touchRotationX = touchTargetRotationX.toFixed(4);
+            renderer.domElement.dataset.touchRotationY = touchTargetRotationY.toFixed(4);
+        };
+
+        renderer.domElement.addEventListener('pointerdown', (event) => {
+            if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
+            activePointerId = event.pointerId;
+            lastPointerX = event.clientX;
+            lastPointerY = event.clientY;
+            try { renderer.domElement.setPointerCapture(event.pointerId); } catch (_) {}
+        });
+
+        renderer.domElement.addEventListener('pointermove', (event) => {
+            if (event.pointerId !== activePointerId) return;
+
+            const deltaX = event.clientX - lastPointerX;
+            const deltaY = event.clientY - lastPointerY;
+            lastPointerX = event.clientX;
+            lastPointerY = event.clientY;
+
+            touchTargetRotationY += deltaX * 0.012;
+            touchTargetRotationX = THREE.MathUtils.clamp(
+                touchTargetRotationX + (deltaY * 0.012),
+                -1.25,
+                1.25
+            );
+            updateTouchRotationState();
+        });
+
+        const stopTouchRotation = (event) => {
+            if (event.pointerId !== activePointerId) return;
+            try { renderer.domElement.releasePointerCapture(event.pointerId); } catch (_) {}
+            activePointerId = null;
+        };
+
+        renderer.domElement.addEventListener('pointerup', stopTouchRotation);
+        renderer.domElement.addEventListener('pointercancel', stopTouchRotation);
+    }
 
     const clock = new THREE.Clock();
 
     // حركة الدوران
     const animate = () => {
-        requestAnimationFrame(animate);
+        if (!prefersReducedMotion) requestAnimationFrame(animate);
         const elapsedTime = clock.getElapsedTime();
 
         shape.rotation.y += 0.003;
         shape.rotation.x += 0.002;
         particlesMesh.rotation.y = -elapsedTime * 0.02;
 
-        const targetX = mouseX * 0.001;
-        const targetY = mouseY * 0.001;
+        const targetRotationY = isCoarsePointer ? touchTargetRotationY : interactionX * 0.001;
+        const targetRotationX = isCoarsePointer ? touchTargetRotationX : interactionY * 0.001;
         
-        shape.rotation.y += 0.05 * (targetX - shape.rotation.y);
-        shape.rotation.x += 0.05 * (targetY - shape.rotation.x);
+        shape.rotation.y += 0.05 * (targetRotationY - shape.rotation.y);
+        shape.rotation.x += 0.05 * (targetRotationX - shape.rotation.x);
 
         renderer.render(scene, camera);
     };
@@ -144,31 +202,31 @@ const initThreeJS = () => {
         renderer.setSize(window.innerWidth, window.innerHeight);
         
         // تحديث مكان المضلع إذا قام المستخدم بتكبير/تصغير النافذة
-        shape.position.x = window.innerWidth > 768 ? 2.5 : 0; 
+        updateShapeLayout();
     });
 };
 
 initThreeJS();
-// Select all case visual containers
-const caseVisuals = document.querySelectorAll('.case-visual');
+// Select only direct case visual containers; parallax stays desktop-only.
+const caseVisuals = document.querySelectorAll('.case-row > .case-visual');
 
-caseVisuals.forEach((visual) => {
-    gsap.fromTo(visual, 
-        { 
-            y: -50 // Start slightly higher
-        }, 
-        {
-            y: 50, // Move slightly lower as you scroll past
-            ease: "none",
-            scrollTrigger: {
-                trigger: visual.parentElement,
-                start: "top bottom", 
-                end: "bottom top",
-                scrub: true, // Ties the animation directly to the scrollbar position
+if (!prefersReducedMotion && window.matchMedia('(min-width: 769px)').matches) {
+    caseVisuals.forEach((visual) => {
+        gsap.fromTo(visual,
+            { y: -50 },
+            {
+                y: 50,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: visual.parentElement,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: true,
+                }
             }
-        }
-    );
-});
+        );
+    });
+}
 // --- 6. Archive Filtering Logic ---
 const filterBtns = document.querySelectorAll('.filter-btn');
 const archiveItems = document.querySelectorAll('.archive-item');
@@ -198,29 +256,140 @@ filterBtns.forEach(btn => {
         ScrollTrigger.refresh();
     });
 });
-// --- 7. Functional Navigation Logic (Lenis ScrollTo) ---
+// --- 6B. Mobile Archive Dashboard Preview ---
+const mobileArchivePreviewMedia = window.matchMedia('(max-width: 900px), (hover: none) and (pointer: coarse)');
+
+const closeMobileArchivePreviews = (exceptItem = null) => {
+    archiveItems.forEach((item) => {
+        if (item === exceptItem) return;
+
+        const toggle = item.querySelector('.mobile-preview-toggle');
+        const preview = item.querySelector('.mobile-archive-preview');
+        if (!toggle || !preview) return;
+
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.textContent = 'PREVIEW DASHBOARD';
+        preview.classList.remove('is-open');
+        preview.hidden = true;
+        item.classList.remove('mobile-preview-open');
+    });
+};
+
+archiveItems.forEach((item, index) => {
+    const imageUrl = item.getAttribute('data-image');
+    const projectName = item.querySelector('.col-project')?.textContent?.trim() || `Project ${index + 1}`;
+    if (!imageUrl || item.querySelector('.mobile-preview-toggle')) return;
+
+    const previewId = `mobile-archive-preview-${index + 1}`;
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'mobile-preview-toggle';
+    toggle.textContent = 'PREVIEW DASHBOARD';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', previewId);
+    toggle.setAttribute('aria-label', `Preview dashboard for ${projectName}`);
+
+    const preview = document.createElement('div');
+    preview.className = 'mobile-archive-preview';
+    preview.id = previewId;
+    preview.hidden = true;
+
+    const image = document.createElement('img');
+    image.dataset.src = imageUrl;
+    image.alt = `${projectName} dashboard preview`;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    preview.appendChild(image);
+
+    toggle.addEventListener('click', () => {
+        if (!mobileArchivePreviewMedia.matches) return;
+
+        const shouldOpen = toggle.getAttribute('aria-expanded') !== 'true';
+        closeMobileArchivePreviews(shouldOpen ? item : null);
+
+        if (shouldOpen) {
+            if (!image.getAttribute('src')) image.setAttribute('src', image.dataset.src);
+            toggle.setAttribute('aria-expanded', 'true');
+            toggle.textContent = 'CLOSE PREVIEW';
+            preview.hidden = false;
+            preview.classList.add('is-open');
+            item.classList.add('mobile-preview-open');
+        } else {
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.textContent = 'PREVIEW DASHBOARD';
+            preview.classList.remove('is-open');
+            preview.hidden = true;
+            item.classList.remove('mobile-preview-open');
+        }
+    });
+
+    item.append(toggle, preview);
+});
+
+filterBtns.forEach((button) => {
+    button.addEventListener('click', () => closeMobileArchivePreviews());
+});
+
+const handleArchivePreviewMediaChange = (event) => {
+    if (!event.matches) closeMobileArchivePreviews();
+};
+
+if (typeof mobileArchivePreviewMedia.addEventListener === 'function') {
+    mobileArchivePreviewMedia.addEventListener('change', handleArchivePreviewMediaChange);
+} else if (typeof mobileArchivePreviewMedia.addListener === 'function') {
+    mobileArchivePreviewMedia.addListener(handleArchivePreviewMediaChange);
+}
+
+// --- 7. Functional and accessible navigation ---
+const globalNav = document.querySelector('.global-nav');
+const navToggle = document.querySelector('.nav-toggle');
 const navItems = document.querySelectorAll('.nav-item');
+
+const setNavigationOpen = (isOpen, { focusFirst = false } = {}) => {
+    if (!globalNav || !navToggle) return;
+    globalNav.classList.toggle('is-open', isOpen);
+    document.body.classList.toggle('nav-open', isOpen);
+    navToggle.setAttribute('aria-expanded', String(isOpen));
+    navToggle.querySelector('.nav-toggle-label').textContent = isOpen ? 'CLOSE' : 'MENU';
+    if (isOpen && focusFirst) navItems[0]?.focus();
+};
+
+navToggle?.addEventListener('click', () => {
+    const nextState = navToggle.getAttribute('aria-expanded') !== 'true';
+    setNavigationOpen(nextState, { focusFirst: nextState });
+});
+
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && navToggle?.getAttribute('aria-expanded') === 'true') {
+        setNavigationOpen(false);
+        navToggle.focus();
+    }
+});
 
 navItems.forEach(item => {
     item.addEventListener('click', () => {
         const targetId = item.getAttribute('data-target');
         const targetElement = document.querySelector(targetId);
-        
+
         if (targetElement) {
-            // Tell Lenis to smoothly scroll to the target section
+            setNavigationOpen(false);
             lenis.scrollTo(targetElement, {
-                offset: -80, // Accounts for the height of the fixed navigation bar
-                duration: 1.2,
+                offset: -80,
+                duration: prefersReducedMotion ? 0 : 1.2,
                 easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
             });
         }
     });
 });
+
+window.addEventListener('resize', () => {
+    if (window.innerWidth > 900) setNavigationOpen(false);
+});
 // --- 8. Archive Hover Image Reveal (Mouse Follower) ---
 const hoverReveal = document.getElementById('hover-image-reveal');
 const archiveRows = document.querySelectorAll('.archive-item');
 
-if (hoverReveal && archiveRows.length > 0) {
+if (hoverReveal && archiveRows.length > 0 && !isCoarsePointer && !prefersReducedMotion) {
     archiveRows.forEach(row => {
         
         // 1. عند دخول الماوس إلى الصف
@@ -266,7 +435,9 @@ if (hoverReveal && archiveRows.length > 0) {
 const scrambleElement =
 document.getElementById("scramble-name");
 
-if(scrambleElement){
+if (scrambleElement && prefersReducedMotion) {
+    scrambleElement.innerText = "MARRA";
+} else if(scrambleElement){
 
     const finalText =
     "MARRA";
@@ -333,7 +504,9 @@ if(scrambleElement){
 const scrambleElement2 =
 document.getElementById("scramble-name2");
 
-if(scrambleElement2){
+if (scrambleElement2 && prefersReducedMotion) {
+    scrambleElement2.innerText = "MOHAMED";
+} else if(scrambleElement2){
 
     const finalText =
     "MOHAMED";
@@ -428,6 +601,12 @@ const counterObserver = new IntersectionObserver((entries, observer) => {
     });
 }, observerOptions);
 
-counters.forEach(counter => {
-    counterObserver.observe(counter);
-});
+if (prefersReducedMotion) {
+    counters.forEach(counter => {
+        counter.innerText = counter.getAttribute('data-target');
+    });
+} else {
+    counters.forEach(counter => {
+        counterObserver.observe(counter);
+    });
+}

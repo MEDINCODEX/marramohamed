@@ -11,7 +11,20 @@
     .box-light { fill: rgba(5,5,5,0.02); stroke: #050505; stroke-width: 1; stroke-dasharray: 4 4; }
     
     .line { stroke: #050505; stroke-width: 1.5; fill: none; }
-    .line-dashed { stroke: #050505; stroke-width: 1.5; stroke-dasharray: 6 6; fill: none; opacity: 0.8; }
+    @keyframes flowControl {
+      to { stroke-dashoffset: -24; }
+    }
+    .line-dashed {
+      stroke: #050505;
+      stroke-width: 1.5;
+      stroke-dasharray: 6 6;
+      fill: none;
+      opacity: 0.8;
+      animation: flowControl 0.9s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .line-dashed { animation: none; }
+    }
   </style>
 
   <defs>
