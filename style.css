@@ -501,9 +501,28 @@ body {
 .contact-list a {
     color: inherit;
     text-decoration: none;
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
     width: 100%;
     text-transform: uppercase;
+}
+
+.footer-external-icon {
+    width: clamp(1.2rem, 2.2vw, 2rem);
+    height: clamp(1.2rem, 2.2vw, 2rem);
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.contact-list li:not(.status-indicator):hover .footer-external-icon {
+    transform: translate(4px, -4px);
 }
 
 .status-indicator span {
@@ -667,6 +686,11 @@ body {
     transition: filter 0.4s ease, transform 0.4s ease;
 }
 
+.showcase-svg-object {
+    aspect-ratio: 12 / 5;
+    pointer-events: none;
+}
+
 /* --- التأثير الديناميكي عند تمرير الماوس (Hover) --- */
 .case-visual:hover {
     /* تحويل خلفية الصندوق بالكامل إلى الأبيض الساطع */
@@ -805,11 +829,17 @@ body {
     width: max-content;
     /* حركة خطية بطيئة لا تتوقف أبداً (30 ثانية للدورة) */
     animation: scrollMarquee 35s linear infinite;
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
+    backface-visibility: hidden;
 }
 
-/* 🚀 ميزة إضافية: إيقاف الحركة عند التمرير ليتمكن المستخدم من رؤية الشعار */
-.marquee-track:hover {
-    animation-play-state: paused;
+/* Pause only on devices with a real mouse. Touch browsers can keep a sticky :hover state. */
+@media (hover: hover) and (pointer: fine) {
+    .marquee-track:hover,
+    .cert-track:hover {
+        animation-play-state: paused;
+    }
 }
 
 /* 1. إعدادات الصندوق الخارجي (الحجم والمسافات فقط) */
@@ -968,10 +998,6 @@ body {
     width: max-content;
     /* 🚀 السر هنا: reverse تجعله يتحرك يميناً، و 45s تجعله أبطأ وأكثر فخامة */
     animation: scrollMarquee 45s linear infinite reverse;
-}
-
-.cert-track:hover {
-    animation-play-state: paused;
 }
 
 /* حجم شعارات الشهادات أعرض من أيقونات التقنية */
@@ -1228,8 +1254,16 @@ iframe {
         text-align: center;
     }
 
-    .identity-block { top: 2rem; }
-    .identity-block2 { top: auto; bottom: 2rem; }
+    .identity-block {
+        top: 2rem;
+        transform: translate(-50%, -10px);
+    }
+
+    .identity-block2 {
+        top: auto;
+        bottom: 2rem;
+        transform: translate(-50%, 20px);
+    }
 
     #scramble-name,
     #scramble-name2 {
@@ -1286,6 +1320,7 @@ iframe {
     .showcase-img {
         max-height: min(65svh, 420px);
     }
+
 
     .archive-header {
         display: flex;
@@ -1380,6 +1415,19 @@ iframe {
 
     .metrics-section .metric-card {
         min-width: 0;
+    }
+
+    .marquee-track,
+    .cert-track {
+        animation-play-state: running !important;
+    }
+
+    .marquee-track {
+        animation-duration: 28s;
+    }
+
+    .cert-track {
+        animation-duration: 36s;
     }
 
     .tech-logo {

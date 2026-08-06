@@ -12,18 +12,29 @@
     
     .line { stroke: #050505; stroke-width: 1.5; fill: none; }
     @keyframes flowControl {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: -24; }
+    }
+    @-webkit-keyframes flowControl {
+      from { stroke-dashoffset: 0; }
       to { stroke-dashoffset: -24; }
     }
     .line-dashed {
       stroke: #050505;
       stroke-width: 1.5;
       stroke-dasharray: 6 6;
+      stroke-dashoffset: 0;
       fill: none;
       opacity: 0.8;
       animation: flowControl 0.9s linear infinite;
+      -webkit-animation: flowControl 0.9s linear infinite;
+      will-change: stroke-dashoffset;
     }
     @media (prefers-reduced-motion: reduce) {
-      .line-dashed { animation: none; }
+      .line-dashed {
+        animation: none;
+        -webkit-animation: none;
+      }
     }
   </style>
 

@@ -113,8 +113,11 @@ const initThreeJS = () => {
     scene.add(particlesMesh);
 
     // Unified pointer interaction: mouse on desktop, touch/pen drag on mobile.
+    // PORTFOLIO_MOBILE_MOTION_ICONS_PASS_V1
     let interactionX = 0;
     let interactionY = 0;
+    let autoRotationX = 0;
+    let autoRotationY = 0;
     let touchTargetRotationX = 0;
     let touchTargetRotationY = 0;
     let activePointerId = null;
@@ -124,6 +127,8 @@ const initThreeJS = () => {
     renderer.domElement.dataset.touchRotationEnabled = String(!prefersReducedMotion && isCoarsePointer);
     renderer.domElement.dataset.touchRotationX = '0';
     renderer.domElement.dataset.touchRotationY = '0';
+    renderer.domElement.dataset.autoRotationX = '0';
+    renderer.domElement.dataset.autoRotationY = '0';
 
     if (!prefersReducedMotion && !isCoarsePointer) {
         document.addEventListener('mousemove', (event) => {
@@ -180,12 +185,19 @@ const initThreeJS = () => {
         if (!prefersReducedMotion) requestAnimationFrame(animate);
         const elapsedTime = clock.getElapsedTime();
 
-        shape.rotation.y += 0.003;
-        shape.rotation.x += 0.002;
+        if (!prefersReducedMotion) {
+            autoRotationY += 0.003;
+            autoRotationX += 0.002;
+            renderer.domElement.dataset.autoRotationX = autoRotationX.toFixed(4);
+            renderer.domElement.dataset.autoRotationY = autoRotationY.toFixed(4);
+        }
+
         particlesMesh.rotation.y = -elapsedTime * 0.02;
 
-        const targetRotationY = isCoarsePointer ? touchTargetRotationY : interactionX * 0.001;
-        const targetRotationX = isCoarsePointer ? touchTargetRotationX : interactionY * 0.001;
+        const pointerRotationY = isCoarsePointer ? touchTargetRotationY : interactionX * 0.001;
+        const pointerRotationX = isCoarsePointer ? touchTargetRotationX : interactionY * 0.001;
+        const targetRotationY = autoRotationY + pointerRotationY;
+        const targetRotationX = autoRotationX + pointerRotationX;
         
         shape.rotation.y += 0.05 * (targetRotationY - shape.rotation.y);
         shape.rotation.x += 0.05 * (targetRotationX - shape.rotation.x);
