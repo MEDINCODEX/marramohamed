@@ -774,7 +774,7 @@ body {
     position: absolute;
     top: 510px;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translate(-50%, 10px);
 
     z-index: 10;
 
@@ -1265,7 +1265,7 @@ iframe {
     .identity-block2 {
         top: auto;
         bottom: 2rem;
-        transform: translate(-50%, 20px);
+        transform: translate(-50%, 30px);
     }
 
     #scramble-name,
