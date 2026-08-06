@@ -1,17 +1,32 @@
 // Register GSAP ScrollTrigger
 gsap.registerPlugin(ScrollTrigger);
 
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const isCoarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+const reducedMotionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
+const prefersReducedMotion = reducedMotionMedia.matches;
+const mobileMotionMedia = window.matchMedia('(hover: none), (pointer: coarse), (any-pointer: coarse)');
+const isCoarsePointer = window.matchMedia('(hover: none), (pointer: coarse), (any-pointer: coarse)').matches;
+const isMobileMotionContext = mobileMotionMedia.matches;
+
+// Mobile keeps subtle ambient movement even when the OS requests reduced motion.
+// Heavy desktop-only effects still respect the reduced-motion preference.
+// PORTFOLIO_MOBILE_BALANCED_MOTION_PASS_V1
+const allowAmbientMotion = !prefersReducedMotion || isMobileMotionContext;
+const allowEnhancedMotion = !prefersReducedMotion;
+const motionProfile = prefersReducedMotion
+    ? (isMobileMotionContext ? 'balanced-mobile' : 'reduced')
+    : 'full';
+
+document.documentElement.dataset.motionProfile = motionProfile;
+document.documentElement.classList.toggle('mobile-motion-enabled', isMobileMotionContext && allowAmbientMotion);
 
 // --- 1. Momentum Scrolling (Lenis) Setup ---
 // We configure Lenis to feel heavy and fluid, matching the brutalist aesthetic.
 const lenis = new Lenis({
-    duration: prefersReducedMotion ? 0 : 1.5, // Preserve motion unless the user requests reduction
+    duration: allowEnhancedMotion ? 1.5 : 0, // Native mobile scroll; enhanced easing stays desktop/full-motion only
     easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), 
     direction: 'vertical',
     gestureDirection: 'vertical',
-    smooth: !prefersReducedMotion,
+    smooth: allowEnhancedMotion,
     smoothTouch: false, // Keep native scroll on mobile for better UX
     touchMultiplier: 2,
 });
@@ -91,7 +106,7 @@ const initThreeJS = () => {
 
     // 🚀 جزيئات البيانات (Particles) - التحديث الجديد للفخامة والوضوح
     const particlesGeometry = new THREE.BufferGeometry();
-    const particlesCount = prefersReducedMotion ? 250 : (window.innerWidth <= 768 ? 700 : 1500);
+    const particlesCount = allowAmbientMotion ? (window.innerWidth <= 768 ? 700 : 1500) : 250;
     const posArray = new Float32Array(particlesCount * 3);
 
     for(let i = 0; i < particlesCount * 3; i++) {
@@ -124,20 +139,21 @@ const initThreeJS = () => {
     let lastPointerX = 0;
     let lastPointerY = 0;
 
-    renderer.domElement.dataset.touchRotationEnabled = String(!prefersReducedMotion && isCoarsePointer);
+    renderer.domElement.dataset.touchRotationEnabled = String(allowAmbientMotion && isCoarsePointer);
+    renderer.domElement.dataset.motionProfile = motionProfile;
     renderer.domElement.dataset.touchRotationX = '0';
     renderer.domElement.dataset.touchRotationY = '0';
     renderer.domElement.dataset.autoRotationX = '0';
     renderer.domElement.dataset.autoRotationY = '0';
 
-    if (!prefersReducedMotion && !isCoarsePointer) {
+    if (allowEnhancedMotion && !isCoarsePointer) {
         document.addEventListener('mousemove', (event) => {
             interactionX = event.clientX - (window.innerWidth / 2);
             interactionY = event.clientY - (window.innerHeight / 2);
         });
     }
 
-    if (!prefersReducedMotion && isCoarsePointer) {
+    if (allowAmbientMotion && isCoarsePointer) {
         const updateTouchRotationState = () => {
             renderer.domElement.dataset.touchRotationX = touchTargetRotationX.toFixed(4);
             renderer.domElement.dataset.touchRotationY = touchTargetRotationY.toFixed(4);
@@ -179,15 +195,17 @@ const initThreeJS = () => {
     }
 
     const clock = new THREE.Clock();
+    const autoRotationSpeedY = prefersReducedMotion && isMobileMotionContext ? 0.0014 : 0.003;
+    const autoRotationSpeedX = prefersReducedMotion && isMobileMotionContext ? 0.0009 : 0.002;
 
     // حركة الدوران
     const animate = () => {
-        if (!prefersReducedMotion) requestAnimationFrame(animate);
+        if (allowAmbientMotion) requestAnimationFrame(animate);
         const elapsedTime = clock.getElapsedTime();
 
-        if (!prefersReducedMotion) {
-            autoRotationY += 0.003;
-            autoRotationX += 0.002;
+        if (allowAmbientMotion) {
+            autoRotationY += autoRotationSpeedY;
+            autoRotationX += autoRotationSpeedX;
             renderer.domElement.dataset.autoRotationX = autoRotationX.toFixed(4);
             renderer.domElement.dataset.autoRotationY = autoRotationY.toFixed(4);
         }
@@ -222,7 +240,7 @@ initThreeJS();
 // Select only direct case visual containers; parallax stays desktop-only.
 const caseVisuals = document.querySelectorAll('.case-row > .case-visual');
 
-if (!prefersReducedMotion && window.matchMedia('(min-width: 769px)').matches) {
+if (allowEnhancedMotion && window.matchMedia('(min-width: 769px)').matches) {
     caseVisuals.forEach((visual) => {
         gsap.fromTo(visual,
             { y: -50 },
@@ -238,7 +256,67 @@ if (!prefersReducedMotion && window.matchMedia('(min-width: 769px)').matches) {
             }
         );
     });
+} else if (allowAmbientMotion && isMobileMotionContext) {
+    caseVisuals.forEach((visual) => {
+        gsap.fromTo(visual,
+            { y: 16 },
+            {
+                y: -16,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: visual.parentElement,
+                    start: "top 92%",
+                    end: "bottom 20%",
+                    scrub: 0.8,
+                }
+            }
+        );
+    });
 }
+
+// --- 5B. Mobile Scroll and Touch Motion ---
+const mobileMotionTargets = document.querySelectorAll(
+    '.pillar-card, .about-visual, .about-content, .case-content, .case-visual, .metric-card, .archive-item, .footer-cta, .contact-list li'
+);
+
+if (isMobileMotionContext && allowAmbientMotion) {
+    document.documentElement.classList.add('mobile-motion-runtime');
+
+    mobileMotionTargets.forEach((target, index) => {
+        target.classList.add('mobile-motion-target');
+        target.style.setProperty('--mobile-motion-delay', `${Math.min((index % 4) * 70, 210)}ms`);
+    });
+
+    if ('IntersectionObserver' in window) {
+        const mobileMotionObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('is-mobile-visible');
+                observer.unobserve(entry.target);
+            });
+        }, {
+            threshold: 0.12,
+            rootMargin: '0px 0px -8% 0px',
+        });
+
+        mobileMotionTargets.forEach((target) => mobileMotionObserver.observe(target));
+    } else {
+        mobileMotionTargets.forEach((target) => target.classList.add('is-mobile-visible'));
+    }
+
+    document.querySelectorAll('.pillar-card, .metric-card, .archive-item, .case-visual, .profile-photo, .tech-logo, .cert-logo, .contact-list li, .btn-download').forEach((target) => {
+        let pulseTimer = null;
+        target.addEventListener('pointerdown', (event) => {
+            if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
+            target.classList.remove('is-touch-active');
+            void target.offsetWidth;
+            target.classList.add('is-touch-active');
+            window.clearTimeout(pulseTimer);
+            pulseTimer = window.setTimeout(() => target.classList.remove('is-touch-active'), 520);
+        });
+    });
+}
+
 // --- 6. Archive Filtering Logic ---
 const filterBtns = document.querySelectorAll('.filter-btn');
 const archiveItems = document.querySelectorAll('.archive-item');
@@ -387,7 +465,7 @@ navItems.forEach(item => {
             setNavigationOpen(false);
             lenis.scrollTo(targetElement, {
                 offset: -80,
-                duration: prefersReducedMotion ? 0 : 1.2,
+                duration: allowAmbientMotion ? (prefersReducedMotion ? 0.7 : 1.2) : 0,
                 easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
             });
         }
@@ -447,7 +525,7 @@ if (hoverReveal && archiveRows.length > 0 && !isCoarsePointer && !prefersReduced
 const scrambleElement =
 document.getElementById("scramble-name");
 
-if (scrambleElement && prefersReducedMotion) {
+if (scrambleElement && !allowAmbientMotion) {
     scrambleElement.innerText = "MARRA";
 } else if(scrambleElement){
 
@@ -516,7 +594,7 @@ if (scrambleElement && prefersReducedMotion) {
 const scrambleElement2 =
 document.getElementById("scramble-name2");
 
-if (scrambleElement2 && prefersReducedMotion) {
+if (scrambleElement2 && !allowAmbientMotion) {
     scrambleElement2.innerText = "MOHAMED";
 } else if(scrambleElement2){
 
@@ -613,7 +691,7 @@ const counterObserver = new IntersectionObserver((entries, observer) => {
     });
 }, observerOptions);
 
-if (prefersReducedMotion) {
+if (!allowAmbientMotion) {
     counters.forEach(counter => {
         counter.innerText = counter.getAttribute('data-target');
     });

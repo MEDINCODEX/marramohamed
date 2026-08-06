@@ -998,6 +998,9 @@ body {
     width: max-content;
     /* 🚀 السر هنا: reverse تجعله يتحرك يميناً، و 45s تجعله أبطأ وأكثر فخامة */
     animation: scrollMarquee 45s linear infinite reverse;
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
+    backface-visibility: hidden;
 }
 
 /* حجم شعارات الشهادات أعرض من أيقونات التقنية */
@@ -1540,7 +1543,104 @@ iframe {
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
+
+/* PORTFOLIO_MOBILE_BALANCED_MOTION_PASS_V1 */
+@keyframes mobileTapPulse {
+    0% { transform: scale(1); }
+    45% { transform: scale(0.985); }
+    100% { transform: scale(1); }
+}
+
+@keyframes mobileShowcaseFloat {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -8px; }
+}
+
+@media (max-width: 900px), (hover: none), (pointer: coarse) {
+    html.mobile-motion-runtime .mobile-motion-target {
+        opacity: 0;
+        transition:
+            opacity 0.7s ease var(--mobile-motion-delay, 0ms),
+            transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--mobile-motion-delay, 0ms);
+    }
+
+    html.mobile-motion-runtime .mobile-motion-target:not(.case-visual) {
+        transform: translate3d(0, 28px, 0);
+    }
+
+    html.mobile-motion-runtime .mobile-motion-target.is-mobile-visible {
+        opacity: 1;
+    }
+
+    html.mobile-motion-runtime .mobile-motion-target.is-mobile-visible:not(.case-visual) {
+        transform: translate3d(0, 0, 0);
+    }
+
+    html.mobile-motion-enabled .case-visual.is-mobile-visible .showcase-img {
+        animation: mobileShowcaseFloat 7s ease-in-out infinite;
+        will-change: translate;
+    }
+
+    .pillar-card.is-touch-active,
+    .metric-card.is-touch-active,
+    .archive-item.is-touch-active,
+    .case-visual.is-touch-active {
+        animation: mobileTapPulse 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .pillar-card.is-touch-active,
+    .metrics-section .metric-card.is-touch-active {
+        background-color: var(--text-color);
+        color: var(--bg-color);
+    }
+
+    .archive-item.is-touch-active .col-project {
+        transform: translateX(10px);
+    }
+
+    .case-visual.is-touch-active {
+        background-color: #F4F4F4;
+    }
+
+    .case-visual.is-touch-active .showcase-img {
+        filter: invert(0) grayscale(100%) contrast(100%);
+    }
+
+    .profile-photo.is-touch-active {
+        filter: grayscale(0%) contrast(100%) brightness(1);
+        transform: scale(1.025);
+    }
+
+    .tech-logo.is-touch-active img {
+        filter: brightness(1) invert(0) opacity(1);
+        transform: scale(1.3);
+    }
+
+    .cert-logo.is-touch-active img {
+        filter: brightness(1) invert(0) opacity(1);
+        transform: scale(1.15);
+    }
+
+    .cert-logo.is-touch-active .text-cert {
+        color: #ffffff;
+        transform: scale(1.1);
+    }
+
+    .contact-list li.is-touch-active {
+        background-color: rgba(244, 244, 244, 0.06);
+    }
+
+    .contact-list li.is-touch-active .footer-external-icon {
+        transform: translate(4px, -4px);
+    }
+
+    .btn-download.is-touch-active {
+        background-color: var(--text-color);
+        color: var(--bg-color);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
     html {
         scroll-behavior: auto;
     }
@@ -1558,5 +1658,36 @@ iframe {
     .source-link {
         opacity: 1;
         transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) and (hover: none),
+       (prefers-reduced-motion: reduce) and (pointer: coarse),
+       (prefers-reduced-motion: reduce) and (any-pointer: coarse) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .marquee-track,
+    .cert-track {
+        animation-iteration-count: infinite !important;
+        animation-play-state: running !important;
+    }
+
+    .marquee-track {
+        animation-duration: 42s !important;
+    }
+
+    .cert-track {
+        animation-duration: 48s !important;
+    }
+
+    html.mobile-motion-enabled .case-visual.is-mobile-visible .showcase-img {
+        animation-duration: 10s !important;
+        animation-iteration-count: infinite !important;
+    }
+
+    html.mobile-motion-runtime .mobile-motion-target {
+        transition-duration: 0.5s !important;
     }
 }

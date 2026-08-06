@@ -30,7 +30,15 @@
       -webkit-animation: flowControl 0.9s linear infinite;
       will-change: stroke-dashoffset;
     }
-    @media (prefers-reduced-motion: reduce) {
+    @media (prefers-reduced-motion: reduce) and (hover: none),
+           (prefers-reduced-motion: reduce) and (pointer: coarse),
+           (prefers-reduced-motion: reduce) and (any-pointer: coarse) {
+      .line-dashed {
+        animation-duration: 1.8s;
+        -webkit-animation-duration: 1.8s;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
       .line-dashed {
         animation: none;
         -webkit-animation: none;
